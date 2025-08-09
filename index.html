@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleHub E-commerce</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .lucide {
+            display: inline-block;
+            vertical-align: middle;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-custom {
+            animation: spin 1s linear infinite;
+        }
+        /* Hide scrollbar but allow scrolling */
+        .scrollbar-hidden::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hidden {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+    <!-- Main Application Container -->
+    <div id="app-container">
+
+        <!-- Navbar -->
+        <nav class="bg-white sticky top-0 z-50 shadow-md">
+            <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center space-x-8">
+                    <h1 id="home-link" class="text-2xl font-bold text-gray-800 cursor-pointer">
+                        StyleHub
+                    </h1>
+                    <div class="hidden md:flex space-x-6">
+                        <button id="nav-home-btn" class="text-gray-600 hover:text-gray-900 transition-colors duration-200">Home</button>
+                        <button id="nav-cart-btn-desktop" class="relative text-gray-600 hover:text-gray-900 transition-colors duration-200">
+                            Cart
+                            <span id="cart-count-desktop" class="hidden absolute -top-2 -right-3 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 items-center justify-center animate-bounce">0</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex-1 max-w-lg mx-8 hidden md:block">
+                    <div class="relative">
+                        <input
+                            type="text"
+                            placeholder="Search for products..."
+                            class="w-full pl-10 pr-4 py-2 border rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            id="search-input-desktop"
+                        />
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                            <i class="lucide lucide-search" size="20"></i>
+                        </span>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4" id="auth-buttons">
+                    <button id="login-btn" class="text-gray-600 hover:text-gray-900 transition-colors duration-200">Login</button>
+                    <button id="signup-btn" class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-full hover:bg-indigo-700 transition-colors duration-200">Sign Up</button>
+                </div>
+                <div class="flex items-center space-x-4 hidden" id="user-buttons">
+                    <span class="text-gray-700 hidden sm:block">Welcome!</span>
+                    <button id="logout-btn" class="text-gray-600 hover:text-gray-900 transition-colors duration-200 flex items-center space-x-1">
+                        <i class="lucide lucide-log-out" size="20"></i>
+                        <span class="hidden md:block">Logout</span>
+                    </button>
+                </div>
+                <button id="nav-cart-btn-mobile" class="md:hidden relative text-gray-600 hover:text-gray-900 transition-colors duration-200">
+                    <i class="lucide lucide-shopping-cart" size="24"></i>
+                    <span id="cart-count-mobile" class="hidden absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 items-center justify-center">0</span>
+                </button>
+            </div>
+            <div class="md:hidden flex-1 max-w-sm mx-auto px-6 py-2">
+                <div class="relative">
+                    <input
+                        type="text"
+                        placeholder="Search for products..."
+                        class="w-full pl-10 pr-4 py-2 border rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        id="search-input-mobile"
+                    />
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                        <i class="lucide lucide-search" size="20"></i>
+                    </span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="container mx-auto p-6" id="main-content">
+            <!-- Content will be rendered here by JavaScript -->
+        </main>
+
+        <!-- Cart Sidebar -->
+        <div id="cart-sidebar" class="fixed inset-y-0 right-0 w-full sm:w-96 bg-white shadow-2xl z-50 flex flex-col transition-transform duration-300 transform translate-x-full">
+            <div class="flex justify-between items-center p-6 border-b">
+                <h2 class="text-2xl font-bold text-gray-800">Your Cart</h2>
+                <button id="close-cart-btn" class="text-gray-400 hover:text-gray-800">
+                    <i class="lucide lucide-x" size="24"></i>
+                </button>
+            </div>
+            <div id="cart-items-container" class="flex-1 p-6 overflow-y-auto">
+                <!-- Cart items will be rendered here -->
+            </div>
+            <div id="cart-total-container" class="p-6 border-t bg-white hidden">
+                <div class="flex justify-between font-bold text-xl text-gray-800">
+                    <span>Total:</span>
+                    <span id="cart-total-price">$0.00</span>
+                </div>
+                <button id="checkout-btn" class="mt-4 w-full bg-indigo-600 text-white py-3 rounded-lg text-lg font-bold hover:bg-indigo-700 transition-colors duration-200">
+                    Checkout
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JavaScript for dynamic functionality -->
+    <script>
+        // Use window.onload to ensure all HTML elements are loaded before the script runs
+        window.onload = function() {
+            // --- STATE MANAGEMENT ---
+            let cart = [];
+            let currentPage = 'home';
+            let isLoggedIn = false;
+            let searchTerm = '';
+            let activeCategory = 'All';
+            let products = [];
+            let deals = [];
+            let isLoading = false;
+            let categories = [];
+            let autoScrollInterval; // New variable for the auto-scroll interval
+
+            // --- DOM ELEMENTS ---
+            const mainContent = document.getElementById('main-content');
+            const cartSidebar = document.getElementById('cart-sidebar');
+            const closeCartBtn = document.getElementById('close-cart-btn');
+            const navCartBtnDesktop = document.getElementById('nav-cart-btn-desktop');
+            const navCartBtnMobile = document.getElementById('nav-cart-btn-mobile');
+            const cartCountDesktop = document.getElementById('cart-count-desktop');
+            const cartCountMobile = document.getElementById('cart-count-mobile');
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const cartTotalContainer = document.getElementById('cart-total-container');
+            const cartTotalPrice = document.getElementById('cart-total-price');
+            const authButtons = document.getElementById('auth-buttons');
+            const userButtons = document.getElementById('user-buttons');
+            const loginBtn = document.getElementById('login-btn');
+            const signupBtn = document.getElementById('signup-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            const homeLink = document.getElementById('home-link');
+            const navHomeBtn = document.getElementById('nav-home-btn');
+            const searchInputDesktop = document.getElementById('search-input-desktop');
+            const searchInputMobile = document.getElementById('search-input-mobile');
+            const checkoutBtn = document.getElementById('checkout-btn');
+
+            // --- FUNCTIONS ---
+            
+            // Function to fetch products from the FakeStoreAPI
+            async function fetchProductsFromAPI() {
+                isLoading = true;
+                products = []; // Reset products
+                renderHomePage(); // Render with loading state
+
+                try {
+                    const response = await fetch('https://fakestoreapi.com/products');
+                    if (!response.ok) throw new Error('Network response was not ok.');
+                    const data = await response.json();
+                    products = data;
+                    categories = ['All', ...new Set(data.map(p => p.category))];
+                    
+                    // Create a random deals section
+                    deals = data.slice().sort(() => 0.5 - Math.random()).slice(0, 4);
+                } catch (error) {
+                    console.error('Error fetching products from API:', error);
+                    products = [];
+                    deals = [];
+                }
+                
+                isLoading = false;
+                renderHomePage();
+            }
+
+            // Update cart UI and totals
+            function updateCartUI() {
+                cartItemsContainer.innerHTML = '';
+                if (cart.length === 0) {
+                    cartItemsContainer.innerHTML = '<div class="text-center text-gray-500 mt-10">Your cart is empty.</div>';
+                    cartTotalContainer.classList.add('hidden');
+                } else {
+                    cart.forEach(item => {
+                        const cartItemElement = document.createElement('div');
+                        cartItemElement.className = 'flex items-center space-x-4 p-4 bg-gray-50 rounded-lg shadow-sm';
+                        cartItemElement.innerHTML = `
+                            <img src="${item.image}" alt="${item.title}" class="w-16 h-16 object-cover rounded" />
+                            <div class="flex-1">
+                                <h4 class="font-semibold text-gray-800">${item.title}</h4>
+                                <p class="text-indigo-600 font-bold">$${item.price.toFixed(2)}</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <!-- Minus button with a text symbol -->
+                                <button data-id="${item.id}" data-action="minus" class="update-quantity-btn p-1 bg-gray-200 rounded-full hover:bg-gray-300 w-8 h-8 flex items-center justify-center">
+                                    <span class="text-lg font-bold">-</span>
+                                </button>
+                                <span class="font-medium text-gray-700">${item.quantity}</span>
+                                <!-- Plus button with a text symbol -->
+                                <button data-id="${item.id}" data-action="plus" class="update-quantity-btn p-1 bg-gray-200 rounded-full hover:bg-gray-300 w-8 h-8 flex items-center justify-center">
+                                    <span class="text-lg font-bold">+</span>
+                                </button>
+                            </div>
+                            <button data-id="${item.id}" class="remove-from-cart-btn text-gray-400 hover:text-red-500">
+                                <i class="lucide lucide-x" size="20"></i>
+                            </button>
+                        `;
+                        cartItemsContainer.appendChild(cartItemElement);
+                    });
+                    cartTotalContainer.classList.remove('hidden');
+                    const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+                    cartTotalPrice.textContent = `$${total.toFixed(2)}`;
+                }
+
+                // Update cart count indicators
+                const cartCount = cart.length;
+                if (cartCount > 0) {
+                    cartCountDesktop.textContent = cartCount;
+                    cartCountDesktop.classList.remove('hidden');
+                    cartCountDesktop.classList.add('flex');
+                    cartCountMobile.textContent = cartCount;
+                    cartCountMobile.classList.remove('hidden');
+                    cartCountMobile.classList.add('flex');
+                } else {
+                    cartCountDesktop.classList.add('hidden');
+                    cartCountDesktop.classList.remove('flex');
+                    cartCountMobile.classList.add('hidden');
+                    cartCountMobile.classList.remove('flex');
+                }
+                lucide.createIcons();
+            }
+
+            // Handles adding a product to the cart
+            function handleAddToCart(product) {
+                const existingItem = cart.find(item => item.id === product.id);
+                if (existingItem) {
+                    existingItem.quantity++;
+                } else {
+                    cart.push({ ...product, quantity: 1 });
+                }
+                updateCartUI();
+            }
+
+            // Function to start the auto-scrolling of the deals carousel
+            function startAutoScroll() {
+                const dealsCarousel = document.getElementById('deals-carousel');
+                if (!dealsCarousel) return;
+                const scrollAmount = 300; // Same as button scroll amount
+
+                autoScrollInterval = setInterval(() => {
+                    const maxScroll = dealsCarousel.scrollWidth - dealsCarousel.clientWidth;
+                    // If we are at the end, scroll back to the beginning
+                    if (dealsCarousel.scrollLeft >= maxScroll) {
+                        dealsCarousel.scrollTo({ left: 0, behavior: 'smooth' });
+                    } else {
+                        // Otherwise, scroll to the next item
+                        dealsCarousel.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+                    }
+                }, 3000); // Scroll every 3 seconds
+            }
+
+            // Function to stop the auto-scrolling
+            function stopAutoScroll() {
+                clearInterval(autoScrollInterval);
+            }
+
+            // Renders the entire Home page, including deals and product grid
+            function renderHomePage() {
+                currentPage = 'home';
+                let contentHTML = '';
+
+                if (isLoading) {
+                    contentHTML = `
+                        <div class="flex justify-center items-center h-96">
+                            <i class="lucide lucide-loader-2 animate-spin-custom text-indigo-600" size="48"></i>
+                            <p class="ml-4 text-xl font-semibold text-gray-600">Fetching products...</p>
+                        </div>
+                    `;
+                } else {
+                    // Deals Section with carousel
+                    const dealsHTML = deals.map(deal => {
+                        const originalPrice = deal.price;
+                        const discountedPrice = (originalPrice * 0.8).toFixed(2); // 20% discount
+                        return `
+                            <div class="relative min-w-[250px] sm:min-w-[280px] flex-shrink-0 bg-white rounded-xl shadow-lg hover:shadow-2xl transition-shadow duration-300 overflow-hidden">
+                                <div class="absolute top-2 left-2 bg-red-600 text-white text-xs font-bold px-2 py-1 rounded-full z-10">
+                                    -20% OFF
+                                </div>
+                                <img src="${deal.image}" alt="${deal.title}" class="w-full h-48 object-cover" />
+                                <div class="p-4">
+                                    <h3 class="text-lg font-semibold text-gray-800 truncate">${deal.title}</h3>
+                                    <div class="flex items-center space-x-2 mt-2">
+                                        <p class="text-sm text-gray-400 line-through">$${originalPrice.toFixed(2)}</p>
+                                        <p class="text-xl text-red-600 font-bold">$${discountedPrice}</p>
+                                    </div>
+                                    <button data-id="${deal.id}" class="add-to-cart-btn mt-4 w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors duration-200 flex items-center justify-center space-x-2">
+                                        <i class="lucide lucide-shopping-cart" size="18"></i>
+                                        <span>Add to Cart</span>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                    
+                    // Filtered products for main grid
+                    const filteredProducts = products.filter(product => {
+                        const matchesSearch = product.title.toLowerCase().includes(searchTerm.toLowerCase());
+                        const matchesCategory = activeCategory === 'All' || product.category === activeCategory;
+                        return matchesSearch && matchesCategory;
+                    });
+                    
+                    const productGridHTML = filteredProducts.map(product => `
+                        <div class="bg-white rounded-xl shadow-lg hover:shadow-2xl transition-shadow duration-300 overflow-hidden">
+                            <img src="${product.image}" alt="${product.title}" class="w-full h-64 object-cover" />
+                            <div class="p-6">
+                                <h3 class="text-xl font-semibold text-gray-800 truncate">${product.title}</h3>
+                                <p class="mt-2 text-indigo-600 font-bold">$${product.price.toFixed(2)}</p>
+                                <button data-id="${product.id}" class="add-to-cart-btn mt-4 w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition-colors duration-200 flex items-center justify-center space-x-2">
+                                    <i class="lucide lucide-shopping-cart" size="18"></i>
+                                    <span>Add to Cart</span>
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+
+                    // Categories for filtering
+                    const categoriesHTML = categories.map(cat => `
+                        <button data-category="${cat}" class="category-btn px-4 py-2 rounded-full font-medium transition-colors duration-200 ${activeCategory === cat ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}">
+                            ${cat.charAt(0).toUpperCase() + cat.slice(1)}
+                        </button>
+                    `).join('');
+
+                    contentHTML = `
+                        <!-- Deals Section -->
+                        <h2 class="text-3xl font-bold text-gray-800 mb-6">Hot Deals 🔥</h2>
+                        <div class="relative mb-10 group">
+                            <div id="deals-carousel" class="flex overflow-x-hidden gap-4 pb-4 scrollbar-hidden scroll-smooth">
+                                ${dealsHTML}
+                            </div>
+                            <button id="prev-deal-btn" class="absolute top-1/2 left-0 transform -translate-y-1/2 bg-white rounded-full p-2 shadow-md hover:bg-gray-200 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
+                                <i class="lucide lucide-chevron-left" size="24"></i>
+                            </button>
+                            <button id="next-deal-btn" class="absolute top-1/2 right-0 transform -translate-y-1/2 bg-white rounded-full p-2 shadow-md hover:bg-gray-200 transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100">
+                                <i class="lucide lucide-chevron-right" size="24"></i>
+                            </button>
+                        </div>
+                        
+                        <!-- Main Product Grid -->
+                        <div class="flex flex-wrap gap-2 mb-8 justify-center">
+                            ${categoriesHTML}
+                        </div>
+                        ${productGridHTML.length > 0 ? `
+                            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                                ${productGridHTML}
+                            </div>
+                        ` : `
+                            <div class="col-span-full text-center py-20 text-gray-500 text-xl font-semibold">
+                                No products found.
+                            </div>
+                        `}
+                    `;
+                }
+                
+                mainContent.innerHTML = contentHTML;
+                
+                // Re-create lucide icons and add event listeners after rendering
+                lucide.createIcons();
+                document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const productId = parseInt(button.dataset.id);
+                        const product = products.find(p => p.id === productId);
+                        if (product) {
+                            handleAddToCart(product);
+                        }
+                    });
+                });
+                document.querySelectorAll('.category-btn').forEach(button => {
+                    button.addEventListener('click', () => {
+                        activeCategory = button.dataset.category;
+                        searchTerm = '';
+                        renderHomePage();
+                    });
+                });
+
+                // Add event listeners for the new deals carousel buttons
+                const dealsCarousel = document.getElementById('deals-carousel');
+                if (dealsCarousel) {
+                    const prevBtn = document.getElementById('prev-deal-btn');
+                    const nextBtn = document.getElementById('next-deal-btn');
+                    const scrollAmount = 300; // Adjust this value for the scroll distance
+
+                    // Start auto-scroll after rendering
+                    startAutoScroll();
+
+                    // Pause auto-scroll on mouseover, resume on mouseout
+                    const carouselContainer = dealsCarousel.parentElement;
+                    carouselContainer.addEventListener('mouseover', stopAutoScroll);
+                    carouselContainer.addEventListener('mouseout', startAutoScroll);
+
+                    prevBtn.addEventListener('click', () => {
+                        stopAutoScroll();
+                        dealsCarousel.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+                        startAutoScroll();
+                    });
+                    nextBtn.addEventListener('click', () => {
+                        stopAutoScroll();
+                        dealsCarousel.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+                        startAutoScroll();
+                    });
+                }
+            }
+
+            // Renders the Login page
+            function renderLogin() {
+                currentPage = 'login';
+                mainContent.innerHTML = `
+                    <div class="flex items-center justify-center min-h-screen p-4 -mt-16">
+                        <div class="w-full max-w-md p-8 space-y-6 bg-white rounded-2xl shadow-xl">
+                            <h2 class="text-3xl font-bold text-center text-gray-800">Welcome Back</h2>
+                            <form id="login-form" class="space-y-4">
+                                <div>
+                                    <label class="text-sm font-medium text-gray-700">Username</label>
+                                    <input type="text" required class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-700">Password</label>
+                                    <input type="password" required class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                                </div>
+                                <button type="submit" class="w-full py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors duration-200">Login</button>
+                            </form>
+                            <div class="text-center text-sm">
+                                Don't have an account? <button id="switch-to-signup-btn" class="text-indigo-600 hover:underline">Sign up</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('login-form').addEventListener('submit', handleLogin);
+                document.getElementById('switch-to-signup-btn').addEventListener('click', renderSignup);
+            }
+
+            // Renders the Signup page
+            function renderSignup() {
+                currentPage = 'signup';
+                mainContent.innerHTML = `
+                    <div class="flex items-center justify-center min-h-screen p-4 -mt-16">
+                        <div class="w-full max-w-md p-8 space-y-6 bg-white rounded-2xl shadow-xl">
+                            <h2 class="text-3xl font-bold text-center text-gray-800">Create an Account</h2>
+                            <form id="signup-form" class="space-y-4">
+                                <div>
+                                    <label class="text-sm font-medium text-gray-700">Username</label>
+                                    <input type="text" required class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-700">Email</label>
+                                    <input type="email" required class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                                </div>
+                                <div>
+                                    <label class="text-sm font-medium text-gray-700">Password</label>
+                                    <input type="password" required class="mt-1 w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                                </div>
+                                <button type="submit" class="w-full py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors duration-200">Sign Up</button>
+                            </form>
+                            <div class="text-center text-sm">
+                                Already have an account? <button id="switch-to-login-btn" class="text-indigo-600 hover:underline">Login</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('signup-form').addEventListener('submit', handleSignup);
+                document.getElementById('switch-to-login-btn').addEventListener('click', renderLogin);
+            }
+
+            function handleLogin(e) {
+                e.preventDefault();
+                isLoggedIn = true;
+                updateAuthUI();
+                renderHomePage();
+            }
+
+            function handleSignup(e) {
+                e.preventDefault();
+                isLoggedIn = true;
+                updateAuthUI();
+                renderHomePage();
+            }
+
+            function handleLogout() {
+                isLoggedIn = false;
+                updateAuthUI();
+                renderHomePage();
+            }
+
+            function updateAuthUI() {
+                if (isLoggedIn) {
+                    authButtons.classList.add('hidden');
+                    userButtons.classList.remove('hidden');
+                } else {
+                    authButtons.classList.remove('hidden');
+                    userButtons.classList.add('hidden');
+                }
+                lucide.createIcons();
+            }
+
+            // --- EVENT LISTENERS ---
+            // Fix for closing the cart: Add both classes for hiding.
+            closeCartBtn.addEventListener('click', () => {
+                cartSidebar.classList.add('translate-x-full');
+            });
+
+            // Logic to open the cart
+            function openCart() {
+                cartSidebar.classList.remove('translate-x-full');
+            }
+
+            // Logic to close the cart
+            function closeCart() {
+                cartSidebar.classList.add('translate-x-full');
+            }
+
+            navCartBtnDesktop.addEventListener('click', openCart);
+            navCartBtnMobile.addEventListener('click', openCart);
+            
+            homeLink.addEventListener('click', () => {
+                activeCategory = 'All';
+                searchTerm = '';
+                renderHomePage();
+            });
+            navHomeBtn.addEventListener('click', () => {
+                activeCategory = 'All';
+                searchTerm = '';
+                renderHomePage();
+            });
+
+            loginBtn.addEventListener('click', renderLogin);
+            signupBtn.addEventListener('click', renderSignup);
+            logoutBtn.addEventListener('click', handleLogout);
+            checkoutBtn.addEventListener('click', closeCart);
+
+            searchInputDesktop.addEventListener('input', (e) => {
+                searchTerm = e.target.value;
+                renderHomePage();
+            });
+            searchInputMobile.addEventListener('input', (e) => {
+                searchTerm = e.target.value;
+                renderHomePage();
+            });
+
+            // Event delegation for cart actions (remove and quantity update)
+            cartItemsContainer.addEventListener('click', (e) => {
+                const target = e.target.closest('button');
+                if (!target) return;
+
+                const productId = parseInt(target.dataset.id);
+                if (target.classList.contains('remove-from-cart-btn')) {
+                    cart = cart.filter(item => item.id !== productId);
+                    updateCartUI();
+                } else if (target.classList.contains('update-quantity-btn')) {
+                    const action = target.dataset.action;
+                    const item = cart.find(i => i.id === productId);
+                    if (item) {
+                        item.quantity += (action === 'plus') ? 1 : -1;
+                        if (item.quantity <= 0) {
+                            cart = cart.filter(i => i.id !== productId);
+                        }
+                    }
+                    updateCartUI();
+                }
+            });
+
+            // --- INITIALIZATION ---
+            updateAuthUI();
+            updateCartUI();
+            fetchProductsFromAPI();
+        };
+    </script>
+</body>
+</html>
